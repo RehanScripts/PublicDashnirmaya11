@@ -1,90 +1,89 @@
 import { Languages } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 /**
  * Language Selector Component
  * Integrates with Google Translate Widget for multilingual support
- * 
- * Supported Languages (Indian + English):
- * - English (en)
- * - Hindi (hi)
- * - Bengali (bn)
- * - Telugu (te)
- * - Marathi (mr)
- * - Tamil (ta)
- * - Gujarati (gu)
- * - Urdu (ur)
- * - Kannada (kn)
- * - Malayalam (ml)
- * - Odia (or)
- * - Punjabi (pa)
- * - Assamese (as)
- * 
- * The widget is initialized dynamically to ensure proper loading and functionality
+ * Uses robust initialization logic matching the main dashboard Header.
  */
-export const LanguageSelector = () => {
+interface LanguageSelectorProps {
+  className?: string;
+}
+
+export const LanguageSelector = ({ className }: LanguageSelectorProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Generate a unique ID for this instance to prevent conflicts upon re-mounting
+  const WIDGET_ID = useMemo(() => `google_translate_element_${Math.random().toString(36).substr(2, 9)}`, []);
+
   useEffect(() => {
-    // Check if Google Translate is already loaded
-    if (window.google && window.google.translate) {
-      initializeTranslate();
-      return;
-    }
+    // Initialize Google Translate widget
+    const initializeGoogleTranslate = () => {
+      const element = document.getElementById(WIDGET_ID);
+      if (!element) return;
 
-    // Load the Google Translate script if not already present
-    if (!document.querySelector('script[src*="translate_a/element.js"]')) {
+      // Clear any existing content to ensure fresh render on navigation
+      element.innerHTML = '';
+
+      if (window.google && window.google.translate) {
+        try {
+          new window.google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,hi,bn,te,mr,ta,gu,ur,kn,ml,or,pa,as',
+            layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
+            autoDisplay: false
+          }, WIDGET_ID);
+          console.log('✅ Google Translate widget initialized successfully with ID:', WIDGET_ID);
+          setIsLoaded(true);
+        } catch (error) {
+          console.error('❌ Failed to initialize Google Translate:', error);
+          // Even if it fails (e.g. already initialized), we mark as loaded so the icon doesn't pulse forever
+          setIsLoaded(true);
+        }
+      }
+    };
+
+    // Check if script is already present
+    const existingScript = document.querySelector('script[src*="translate.google.com/translate_a/element.js"]');
+
+    if (!existingScript) {
       const script = document.createElement('script');
-      script.src = '//translate.google.com/translate_a/element.js';
+      script.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
       script.async = true;
-      document.head.appendChild(script);
-    }
+      document.body.appendChild(script);
 
-    // Wait for the script to load and then initialize
-    const checkLoaded = setInterval(() => {
-      if (window.google && window.google.translate && document.getElementById('google_translate_element')) {
-        clearInterval(checkLoaded);
-        initializeTranslate();
-      }
-    }, 100);
-
-    function initializeTranslate() {
-      try {
-        new window.google.translate.TranslateElement({
-          pageLanguage: 'en',
-          includedLanguages: 'hi,en,te,ta,kn,ml,or,pa,gu,bn,as,mr,ur',
-          layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
-          autoDisplay: false
-        }, 'google_translate_element');
-        setIsLoaded(true);
-      } catch (error) {
-        console.error('Failed to initialize Google Translate:', error);
+      // Define global callback if not exists
+      if (!window.googleTranslateElementInit) {
+        window.googleTranslateElementInit = initializeGoogleTranslate;
       }
     }
 
-    // Fallback: try to initialize after a delay
-    const timer = setTimeout(() => {
-      if (!isLoaded && window.google && window.google.translate) {
-        initializeTranslate();
-      }
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!isLoaded) {
-    return (
-      <div className="flex items-center gap-2 px-3 py-2 text-brand-surface">
-        <Languages className="w-4 h-4" />
-        <span className="text-sm">Loading...</span>
-      </div>
-    );
-  }
+    // Try to initialize immediately if Google Translate is loaded
+    if (window.google && window.google.translate) {
+      setTimeout(initializeGoogleTranslate, 500); // 500ms delay to ensure DOM is ready during navigation
+    } else {
+      // Wait for Google Translate script to load
+      let attempts = 0;
+      const checkGoogleTranslate = setInterval(() => {
+        attempts++;
+        if (window.google && window.google.translate) {
+          clearInterval(checkGoogleTranslate);
+          initializeGoogleTranslate();
+        } else if (attempts > 50) {
+          // Stop after 5 seconds
+          clearInterval(checkGoogleTranslate);
+          console.warn('⚠️ Google Translate script failed to load');
+        }
+      }, 100);
+    }
+  }, [WIDGET_ID]);
 
   return (
-    <div className="flex items-center gap-2">
-      <Languages className="w-4 h-4 text-brand-surface" />
-      <div id="google_translate_element" className="translate-widget"></div>
+    <div className={`flex items-center gap-2 ${className}`}>
+      {/* Only show icon if NOT loaded yet (placeholder) */}
+      {!isLoaded && <Languages className="w-4 h-4 text-slate-400 animate-pulse" />}
+
+      <div id={WIDGET_ID} className="translate-widget min-w-[30px] flex items-center"></div>
     </div>
   );
 };
@@ -95,7 +94,7 @@ declare global {
     google: {
       translate: {
         TranslateElement: {
-          new (
+          new(
             config: {
               pageLanguage: string;
               includedLanguages: string;

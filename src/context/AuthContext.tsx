@@ -52,8 +52,8 @@ export const AuthProvider: React.FC<React.PropsWithChildren<{}>> = ({ children }
       const authResponse = await authService.login(credentials);
       setUser(authResponse);
     } catch (err) {
-      const errorMessage = err instanceof ApiError 
-        ? err.message 
+      const errorMessage = err instanceof ApiError
+        ? err.message
         : 'An unexpected error occurred. Please try again.';
       setError(errorMessage);
       throw err;

@@ -3,6 +3,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "@/components/theme-provider";
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import Login from "./pages/Login";
@@ -11,6 +13,7 @@ import ProtectedRoute from "./components/common/ProtectedRoute";
 import Loading from "./components/common/Loading";
 
 // Public pages
+const LandingPage = lazy(() => import("./pages/LandingPage"));
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"));
 
 // Layout components
@@ -56,108 +59,113 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
-      <BrowserRouter>
-        <ErrorBoundary>
-          <AuthProvider>
-            <Suspense fallback={<Loading message="Loading page..." />}>
-              <Routes>
-                <Route path="/" element={<Login />} />
-                <Route path="/accept-invitation" element={<AcceptInvitation />} />
+      <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+        <BrowserRouter>
 
-                {/* Profile Route (shared across all roles) */}
-                <Route
-                  path="/profile"
-                  element={
-                    <ProtectedRoute>
-                      <Profile />
-                    </ProtectedRoute>
-                  }
-                />
+          <ErrorBoundary>
+            <AuthProvider>
+              <Suspense fallback={<Loading message="Loading page..." />}>
+                <Routes>
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/accept-invitation" element={<AcceptInvitation />} />
 
-                {/* Scientist Routes (protected with layout) */}
-                <Route
-                  path="/scientist"
-                  element={
-                    <ProtectedRoute>
-                      <ScientistLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="overview" element={<ScientistOverview />} />
-                  <Route path="data-sources" element={<DataSources />} />
-                  <Route path="nirmaya-engine" element={<NirmayaEngine />} />
-                  <Route path="standards" element={<Standards />} />
-                  <Route path="formula-editor" element={<FormulaEditor />} />
-                  <Route path="geo-map" element={<ScientistGeoMap />} />
-                </Route>
+                  {/* Profile Route (shared across all roles) */}
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProtectedRoute>
+                        <Profile />
+                      </ProtectedRoute>
+                    }
+                  />
 
-                {/* Policymaker Routes (protected with layout) */}
-                <Route
-                  path="/policymaker"
-                  element={
-                    <ProtectedRoute>
-                      <PolicymakerLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="overview" element={<PolicymakerOverview />} />
-                  <Route path="risk-alerts" element={<RiskAlerts />} />
-                  <Route path="who-reports" element={<WHOReports />} />
-                  <Route path="geo-map" element={<PolicymakerGeoMap />} />
-                </Route>
+                  {/* Scientist Routes (protected with layout) */}
+                  <Route
+                    path="/scientist"
+                    element={
+                      <ProtectedRoute>
+                        <ScientistLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="overview" element={<ScientistOverview />} />
+                    <Route path="data-sources" element={<DataSources />} />
+                    <Route path="nirmaya-engine" element={<NirmayaEngine />} />
+                    <Route path="standards" element={<Standards />} />
+                    <Route path="formula-editor" element={<FormulaEditor />} />
+                    <Route path="geo-map" element={<ScientistGeoMap />} />
+                  </Route>
 
-                {/* Admin Routes (protected with layout) */}
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute>
-                      <AdminLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="user-management" element={<UserManagement />} />
-                  <Route path="overview" element={<AdminOverview />} />
-                  <Route path="report-control" element={<ReportControl />} />
-                  <Route path="researcher-applications" element={<ResearcherApplications />} />
-                  <Route path="nira-chatbot" element={<NiraChatbotPage />} />
-                </Route>
+                  {/* Policymaker Routes (protected with layout) */}
+                  <Route
+                    path="/policymaker"
+                    element={
+                      <ProtectedRoute>
+                        <PolicymakerLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="overview" element={<PolicymakerOverview />} />
+                    <Route path="risk-alerts" element={<RiskAlerts />} />
+                    <Route path="who-reports" element={<WHOReports />} />
+                    <Route path="geo-map" element={<PolicymakerGeoMap />} />
+                  </Route>
 
-                {/* Researcher Routes (protected with layout) */}
-                <Route
-                  path="/researcher"
-                  element={
-                    <ProtectedRoute>
-                      <ResearcherLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="overview" element={<ResearcherOverview />} />
-                  <Route path="datasets" element={<DatasetLinks />} />
-                  <Route path="apis" element={<APIManagement />} />
-                  <Route path="geo-map" element={<InteractiveGeoMap />} />
-                </Route>
+                  {/* Admin Routes (protected with layout) */}
+                  <Route
+                    path="/admin"
+                    element={
+                      <ProtectedRoute>
+                        <AdminLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="user-management" element={<UserManagement />} />
+                    <Route path="overview" element={<AdminOverview />} />
+                    <Route path="report-control" element={<ReportControl />} />
+                    <Route path="researcher-applications" element={<ResearcherApplications />} />
+                    <Route path="nira-chatbot" element={<NiraChatbotPage />} />
+                  </Route>
 
-                {/* Field Technician Routes (protected with layout) */}
-                <Route
-                  path="/field-technician"
-                  element={
-                    <ProtectedRoute>
-                      <FieldTechnicianLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="overview" element={<FieldTechnicianOverview />} />
-                  <Route path="upload-dataset" element={<UploadDataset />} />
-                  <Route path="upload-history" element={<UploadHistory />} />
-                </Route>
+                  {/* Researcher Routes (protected with layout) */}
+                  <Route
+                    path="/researcher"
+                    element={
+                      <ProtectedRoute>
+                        <ResearcherLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="overview" element={<ResearcherOverview />} />
+                    <Route path="datasets" element={<DatasetLinks />} />
+                    <Route path="apis" element={<APIManagement />} />
+                    <Route path="geo-map" element={<InteractiveGeoMap />} />
+                  </Route>
 
-                {/* Catch-all */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </AuthProvider>
-        </ErrorBoundary>
-      </BrowserRouter>
+                  {/* Field Technician Routes (protected with layout) */}
+                  <Route
+                    path="/field-technician"
+                    element={
+                      <ProtectedRoute>
+                        <FieldTechnicianLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="overview" element={<FieldTechnicianOverview />} />
+                    <Route path="upload-dataset" element={<UploadDataset />} />
+                    <Route path="upload-history" element={<UploadHistory />} />
+                  </Route>
+
+                  {/* Catch-all */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </AuthProvider>
+          </ErrorBoundary>
+        </BrowserRouter>
+      </ThemeProvider>
+
     </TooltipProvider>
   </QueryClientProvider>
 );
